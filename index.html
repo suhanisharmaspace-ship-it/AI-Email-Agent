@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Email Agent</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+body { background:#eef2ff; min-height:100vh; }
+.header { background: linear-gradient(135deg, #4f46e5, #2563eb); color:white; text-align:center; padding:30px 20px; }
+.header h1 { font-size:32px; }
+.header p { opacity:0.9; margin-top:8px; }
+.container { max-width:1100px; margin:20px auto; display:flex; gap:20px; padding:0 15px; flex-wrap:wrap; }
+.left, .right { background:white; border-radius:15px; padding:20px; box-shadow:0 4px 20px rgba(0,0,0,0.08); }
+.left { flex:1; min-width:320px; }
+.right { flex:1; min-width:320px; }
+h2 { font-size:19px; margin-bottom:15px; }
+.email-card { border:1px solid #e5e7eb; padding:14px; border-radius:12px; margin-bottom:12px; cursor:pointer; }
+.email-card:hover, .email-card.active { border-color:#4f46e5; background:#eef2ff; }
+.email-card b { display:block; font-size:15px; }
+.email-card span { font-size:13px; color:#6b7280; }
+.tag { display:inline-block; font-size:11px; padding:3px 8px; border-radius:20px; background:#fef3c7; margin-top:6px; }
+textarea { width:100%; height:90px; border:1px solid #d1d5db; border-radius:10px; padding:12px; margin-top:10px; font-size:14px; resize:vertical; }
+.btn { border:none; padding:11px 14px; border-radius:10px; cursor:pointer; font-weight:600; font-size:14px; margin:8px 5px 0 0; color:white; }
+.purple { background:#7c3aed; }
+.blue { background:#2563eb; }
+.green { background:#059669; }
+.orange { background:#ea580c; }
+.output { background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; padding:14px; min-height:100px; font-size:14px; line-height:1.6; white-space:pre-wrap; margin-top:10px; }
+.footer { text-align:center; color:#6b7280; font-size:13px; padding:20px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>🤖 AI Email Agent</h1>
+<p>GenAI & Agentic AI Project - Smart Email Assistant</p>
+</div>
+
+<div class="container">
+<div class="left">
+<h2>📥 Inbox</h2>
+<div id="inbox"></div>
+
+<h2 style="margin-top:20px;">✍️ Compose / Paste Email</h2>
+<textarea id="customEmail" placeholder="Paste any email here...">Dear Student, Please submit your GenAI project before the deadline. It should include a GitHub link and a demo video.</textarea>
+<button class="btn purple" onclick="analyzeCustom()">Analyze This Email</button>
+</div>
+
+<div class="right">
+<h2>🤖 AI Output</h2>
+<div class="output" id="output">Click on any email or click a button to see AI response here...</div>
+<button class="btn blue" onclick="summarize()">✨ Summarize with AI</button>
+<button class="btn green" onclick="generateReply()">✍️ Generate AI Reply</button>
+<button class="btn orange" onclick="categorize()">🏷️ Categorize</button>
+
+<h2 style="margin-top:20px;">📝 AI Draft Reply</h2>
+<div class="output" id="draft">AI draft will appear here...</div>
+<button class="btn purple" onclick="copyDraft()">📋 Copy Draft</button>
+</div>
+</div>
+
+<div class="footer">Built with HTML, CSS & JavaScript | GenAI Project - Suhani</div>
+
+<script>
+const emails = [
+{ id:0, title:"Teacher - Project Submission", preview:"Please submit your project before deadline...", body:"Dear Student, Please submit your GenAI project before the deadline. It should include a GitHub link and a demo video. Regards, Teacher", tag:"Important" },
+{ id:1, title:"HR - Interview Call", preview:"You are selected for interview...", body:"Hi, You are selected for interview. Please come on Monday at 10 AM with your resume. Bring your project demo as well. Regards, HR Team", tag:"Work" },
+{ id:2, title:"Friend - Party Invite", preview:"Hey party on Saturday...", body:"Hey! Party on Saturday at my home. Come at 7 PM. Don't forget to bring snacks. See you!", tag:"Personal" }
+];
+let selected = emails[0];
+
+function renderInbox(){
+  document.getElementById('inbox').innerHTML = emails.map(e=>`
+  <div class="email-card ${e.id===selected.id?'active':''}" onclick="selectEmail(${e.id})">
+  <b>${e.title}</b><span>${e.preview}</span><br><span class="tag">${e.tag}</span>
+  </div>`).join('');
+}
+function selectEmail(id){
+  selected = emails[id];
+  document.getElementById('customEmail').value = selected.body;
+  document.getElementById('output').innerText = "Selected: " + selected.title + "\n\n" + selected.body;
+  renderInbox();
+}
+function getText(){ return document.getElementById('customEmail').value; }
+function summarize(){
+  let t = getText();
+  document.getElementById('output').innerText = "✨ AI SUMMARY:\n\n" + t.substring(0,120) + "...\n\nKey Point: This email is about " + (t.toLowerCase().includes('project') ? "project submission and deadline." : t.toLowerCase().includes('interview') ? "interview scheduling." : "a personal invitation.");
+}
+function generateReply(){
+  let t = getText();
+  let reply = "Dear Sir/Ma'am,\n\nThank you for your email.\n\nI have noted all the details. I will complete it before the deadline and share the GitHub link and demo video soon.\n\nThank you.\n\nBest Regards,\nSuhani";
+  if(t.toLowerCase().includes('interview')) reply = "Dear HR Team,\n\nThank you for selecting me for the interview.\n\nI confirm my availability on Monday at 10 AM. I will bring my resume and project demo.\n\nLooking forward to meeting you.\n\nBest Regards,\nSuhani";
+  if(t.toLowerCase().includes('party')) reply = "Hey!\n\nThank you so much for the invite! I would love to come on Saturday at 7 PM.\n\nI will bring snacks. See you there!\n\nLove,\nSuhani";
+  document.getElementById('draft').innerText = reply;
+  document.getElementById('output').innerText = "✅ AI Reply Generated! Check the Draft section below.";
+}
+function categorize(){
+  let t = getText().toLowerCase();
+  let cat = t.includes('project') || t.includes('deadline') || t.includes('teacher') ? "Important / Academic" : t.includes('interview') || t.includes('job') ? "Work / Professional" : "Personal / Social";
+  document.getElementById('output').innerText = "🏷️ AI CATEGORY: " + cat;
+}
+function analyzeCustom(){
+  document.getElementById('output').innerText = "Analyzing...\n\n" + getText() + "\n\nClick Summarize or Generate Reply to continue.";
+}
+function copyDraft(){
+  let txt = document.getElementById('draft').innerText;
+  navigator.clipboard.writeText(txt);
+  alert("Draft Copied!");
+}
+renderInbox();
+selectEmail(0);
+</script>
+</body>
+</html>
